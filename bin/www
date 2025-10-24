@@ -1,0 +1,66 @@
+/* eslint-disable no-param-reassign */
+/* eslint-disable no-console */
+require('dotenv').config()
+const mongoose = require('mongoose')
+const http = require('http')
+const { Server } = require('socket.io')
+const app = require('../src/app')
+const { saveChat, getMessages } = require('../src/utils/chats')
+const { MONGO_URI, PORT } = require('../config/secrets.json')
+
+const server = http.createServer(app)
+
+const io = new Server(server, {
+   cors: {
+      origin: [
+         'http://localhost:3000',
+         'https://ucpox.com',
+         'https://dev.ucpox.com',
+         'https://dash.ucpox.com',
+         'https://dashdev.ucpox.com',
+      ],
+      methods: ['GET', 'POST'],
+   },
+})
+
+io.on('connection', (socket) => {
+   console.log(`User Connected: ${socket.id}`)
+
+   socket.on('join_room', (data) => {
+      socket.join(data)
+      // console.log(`User with ID: ${socket.id} joined room: ${data}`)
+   })
+
+   socket.on('send_message', async (data, cb) => {
+      cb = typeof cb === 'function' ? cb : () => {}
+      const res = await saveChat(data)
+      socket.to(data.roomid).emit('receive_message', res)
+      cb(res)
+   })
+
+   socket.on('update_messages', async (data, cb) => {
+      cb = typeof cb === 'function' ? cb : () => {}
+      const res = await getMessages(data.chatid)
+      socket.to(data.roomid).emit('messages_updated', res)
+      cb(res)
+   })
+
+   socket.on('disconnect', () => {
+      // console.log('User Disconnected', socket.id)
+   })
+})
+
+const port = process.env.PORT || PORT
+
+const start = async () => {
+   try {
+      mongoose.set('strictQuery', false)
+      await mongoose.connect(MONGO_URI)
+      server.listen(port, () => console.info(`Server running on port: ${port}`))
+   } catch (error) {
+      console.warn({ error })
+      process.exit(1)
+   }
+}
+
+start()

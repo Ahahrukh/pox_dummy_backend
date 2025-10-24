@@ -1,0 +1,22 @@
+const apiRouter = require('express').Router()
+const authRouter = require('./auth/routes')
+const chatsRouter = require('./chats/routes')
+const geoFenceRouter = require('./geofences/routes')
+const poxRouter = require('./pox/routes')
+const userRouter = require('./user/routes')
+const projectInfoRouter = require('./project-info/routes')
+const notificationsRouter = require('./notifications/routes')
+const savedPoxRouter = require('./saved-poxes/routes')
+const poxesNotesRouter = require('./poxes-notes/routes')
+
+apiRouter.use('/auth', authRouter)
+apiRouter.use('/poxes', poxRouter)
+apiRouter.use('/users', userRouter)
+apiRouter.use('/chats', chatsRouter)
+apiRouter.use('/geofences', geoFenceRouter)
+apiRouter.use('/project-info', projectInfoRouter)
+apiRouter.use('/notifications', notificationsRouter)
+apiRouter.use('/saved-poxes', savedPoxRouter)
+apiRouter.use('/poxes-notes', poxesNotesRouter)
+
+module.exports = apiRouter
